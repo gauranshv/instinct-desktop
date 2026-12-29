@@ -34,7 +34,8 @@ type windowState struct {
 type config struct {
 	Notifications bool        `json:"notifications"`
 	Window        windowState `json:"window"`
-	Panel         string      `json:"panel"` // "", "right", "left" (docked to a screen edge) or "menubar"
+	Panel         string      `json:"panel"`      // "", "right", "left" (docked to a screen edge) or "menubar"
+	PanelOnTop    bool        `json:"panelOnTop"` // a docked panel or popup stays above other windows
 }
 
 type store struct {
@@ -48,7 +49,7 @@ func openStore() *store {
 	if err != nil {
 		base = os.TempDir()
 	}
-	s := &store{dir: filepath.Join(base, appDirName), cfg: config{Notifications: true}}
+	s := &store{dir: filepath.Join(base, appDirName), cfg: config{Notifications: true, PanelOnTop: true}}
 	_ = os.MkdirAll(s.dir, 0o700)
 	if b, err := os.ReadFile(filepath.Join(s.dir, "config.json")); err == nil {
 		_ = json.Unmarshal(b, &s.cfg)

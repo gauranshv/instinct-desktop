@@ -10,7 +10,7 @@ void instinctSetupTray(void);
 void instinctActivate(void);
 int instinctIsFrontmost(void);
 void instinctHideApp(void);
-void instinctPlaceUnderTray(int width, int height);
+void instinctPlaceUnderTray(int width, int height, int onTop);
 void instinctNormalLevel(void);
 int instinctHotKeyOK(void);
 */
@@ -87,13 +87,20 @@ const (
 	menubarHeight = 580
 )
 
-func placeUnderTray()    { C.instinctPlaceUnderTray(menubarWidth, menubarHeight) }
+func placeUnderTray(onTop bool) {
+	level := C.int(0)
+	if onTop {
+		level = 1
+	}
+	C.instinctPlaceUnderTray(menubarWidth, menubarHeight, level)
+}
+
 func normalWindowLevel() { C.instinctNormalLevel() }
 
 func showWindow(a *App) {
 	if a.store.settings().Panel == "menubar" {
 		wruntime.WindowUnminimise(a.ctx)
-		placeUnderTray()
+		placeUnderTray(a.store.settings().PanelOnTop)
 		return
 	}
 	wruntime.WindowUnminimise(a.ctx)

@@ -14,5 +14,5 @@ func hideApp(a *App) { wruntime.WindowMinimise(a.ctx) }
 
 const canMenubar = false
 
-func placeUnderTray()    {}
-func normalWindowLevel() {}
+func placeUnderTray(onTop bool) {}
+func normalWindowLevel()        {}

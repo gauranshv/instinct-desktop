@@ -74,6 +74,10 @@ export function SetNotifications(arg1) {
   return window['go']['main']['App']['SetNotifications'](arg1);
 }
 
+export function SetPanelOnTop(arg1) {
+  return window['go']['main']['App']['SetPanelOnTop'](arg1);
+}
+
 export function ShareMyLocation(arg1) {
   return window['go']['main']['App']['ShareMyLocation'](arg1);
 }
