@@ -881,3 +881,16 @@ func TestStepDetailAndDraftNote(t *testing.T) {
 		t.Errorf("draft note: %q", m.Note)
 	}
 }
+
+// A missing session is "go sign in" (the UI waits); a locked keychain is not.
+func TestImportHintWaitable(t *testing.T) {
+	if _, ok := importHint(nil); !ok {
+		t.Error("no errors: want waitable")
+	}
+	if _, ok := importHint([]error{errors.New("chrome: keychain locked")}); ok {
+		t.Error("keychain error: want not waitable")
+	}
+	if _, ok := importHint([]error{errors.New("edge: v20 App-Bound")}); ok {
+		t.Error("app-bound error: want not waitable")
+	}
+}

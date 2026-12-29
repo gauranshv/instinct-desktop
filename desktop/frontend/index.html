@@ -100,6 +100,13 @@
                 You never type a password here.</p>
             <button class="primary" id="connectBtn">Connect</button>
             <div class="gate-err" id="gateErr" role="alert"></div>
+            <div id="gateWait" class="gate-wait" hidden aria-live="polite">
+                <p class="gate-wait-line"><span class="dot" aria-hidden="true"></span><span id="gateWaitText">Waiting for you to sign in…</span></p>
+                <p class="gate-wait-note">Sign in at app.instinct.com in your browser. This connects on its own once
+                    the browser saves your sign-in, which can take up to a minute.</p>
+                <button class="secondary" id="openSiteBtn">Open app.instinct.com</button>
+                <button class="link-btn" id="stopWaitBtn">Stop waiting</button>
+            </div>
 
             <button class="link-btn" id="pasteToggle">Paste a session cookie instead</button>
             <div id="pastePanel" class="paste" hidden>

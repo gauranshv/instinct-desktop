@@ -24,6 +24,7 @@ const ui = {
   layoutItem: $('layoutItem'), layoutVal: $('layoutVal'), hotkeyNote: $('hotkeyNote'),
   tray: $('tray'), attach: $('attach'), filePick: $('filePick'), composerErr: $('composerErr'), drop: $('drop'),
   gate: $('gate'), connectBtn: $('connectBtn'), gateErr: $('gateErr'),
+  gateWait: $('gateWait'), gateWaitText: $('gateWaitText'),
   pasteToggle: $('pasteToggle'), pastePanel: $('pastePanel'), pasteInput: $('pasteInput'), pasteBtn: $('pasteBtn'),
   composer: $('composer'), input: $('input'), send: $('send'),
   drawerBtn: $('drawerBtn'), drawerSearch: $('drawerSearch'),
@@ -874,7 +875,7 @@ function showGate(message = '') {
   ui.banner.hidden = true;
   ui.log.hidden = true;
   ui.jump.hidden = true;
-  ui.gateErr.textContent = message;
+  stopWaiting(message.startsWith(WAIT_PREFIX) ? message.slice(WAIT_PREFIX.length) : message);
   setGateBusy(false);
   ui.title.textContent = 'Instinct';
   ui.subtitle.textContent = 'Not connected';
@@ -930,9 +931,61 @@ async function connectWith(fn, busyLabel) {
     onConnected(await fn());
   } catch (e) {
     const msg = errText(e);
-    if (msg !== 'context canceled') showGate(msg);
+    if (msg.startsWith(WAIT_PREFIX)) waitForSignIn();
+    else if (msg !== 'context canceled') showGate(msg);
   } finally {
     setGateBusy(false);
+  }
+}
+
+// ---- waiting for a browser sign-in ------------------------------------------------
+// Browsers keep a fresh sign-in in memory and save it to disk only every 30
+// seconds or so, so "Connect" right after signing in can find nothing. Instead
+// of a dead end, keep checking quietly until the session shows up.
+
+const WAIT_PREFIX = '[wait] '; // matches waitPrefix in app.go
+const WAIT_EVERY_MS = 4000;
+const WAIT_FOR_MS = 3 * 60 * 1000;
+let waitRun = 0; // bumps to cancel the current wait
+
+function stopWaiting(message = '') {
+  waitRun++;
+  ui.gateWait.hidden = true;
+  ui.connectBtn.hidden = false;
+  ui.gateErr.textContent = message;
+}
+
+async function waitForSignIn() {
+  const run = ++waitRun;
+  const until = Date.now() + WAIT_FOR_MS;
+  ui.gateErr.textContent = '';
+  ui.connectBtn.hidden = true;
+  ui.gateWaitText.textContent = 'Waiting for you to sign in…';
+  ui.gateWait.hidden = false;
+  while (run === waitRun) {
+    await new Promise((r) => setTimeout(r, WAIT_EVERY_MS));
+    if (run !== waitRun || ui.gate.hidden) return;
+    if (Date.now() > until) {
+      stopWaiting('Still no sign-in found. Sign in at app.instinct.com in Chrome, Arc, Brave, Edge or Vivaldi, then click Connect — or paste a session cookie.');
+      return;
+    }
+    if (state.busy) continue; // a pasted-cookie connect is running
+    try {
+      const res = await ConnectBrowser();
+      if (run !== waitRun) return;
+      ui.gateWait.hidden = true;
+      ui.connectBtn.hidden = false;
+      waitRun++;
+      onConnected(res);
+      return;
+    } catch (e) {
+      if (run !== waitRun) return;
+      const msg = errText(e);
+      if (!msg.startsWith(WAIT_PREFIX)) { stopWaiting(msg); return; }
+      ui.gateWaitText.textContent = msg.includes('expired')
+        ? 'Your browser session expired. Waiting for you to sign in again…'
+        : 'Waiting for you to sign in…';
+    }
   }
 }
 
@@ -1584,6 +1637,8 @@ ui.menuFoot.addEventListener('click', () => {
 // ---- wiring ---------------------------------------------------------------------
 
 ui.connectBtn.addEventListener('click', () => connectWith(ConnectBrowser, 'Looking for your session…'));
+$('openSiteBtn').addEventListener('click', () => BrowserOpenURL('https://app.instinct.com'));
+$('stopWaitBtn').addEventListener('click', () => stopWaiting(''));
 ui.pasteToggle.addEventListener('click', () => {
   ui.pastePanel.hidden = !ui.pastePanel.hidden;
   if (!ui.pastePanel.hidden) ui.pasteInput.focus();

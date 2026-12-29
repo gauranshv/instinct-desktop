@@ -169,20 +169,21 @@ func cleanStaleCopies() {
 	}
 }
 
-// importHint explains a failed import in terms the user can act on.
-func importHint(errs []error) string {
+// importHint explains why no session was found. waitable is true when
+// signing in (and waiting for the browser to save it) is the fix.
+func importHint(errs []error) (hint string, waitable bool) {
 	for _, e := range errs {
 		if strings.Contains(e.Error(), "v20") || strings.Contains(e.Error(), "App-Bound") {
-			return "Your browser encrypts cookies in a way other apps can't read (Chrome 127+ on Windows). Use “Paste session cookie” instead."
+			return "Your browser encrypts cookies in a way other apps can't read (Chrome 127+ on Windows). Use “Paste session cookie” instead.", false
 		}
 	}
 	for _, e := range errs {
 		if strings.Contains(strings.ToLower(e.Error()), "keychain") {
-			return "Couldn't unlock your browser's cookie key. Click Connect again and choose “Always Allow” (or “Allow”) when macOS asks."
+			return "Couldn't unlock your browser's cookie key. Click Connect again and choose “Always Allow” (or “Allow”) when macOS asks.", false
 		}
 	}
 	if runtime.GOOS == "darwin" {
-		return "Sign in at app.instinct.com in Chrome, Arc, Brave, Edge or Vivaldi, then try again — or use “Paste session cookie”."
+		return "Sign in at app.instinct.com in Chrome, Arc, Brave, Edge or Vivaldi.", true
 	}
-	return "Sign in at app.instinct.com in Chrome, Brave, Edge or Chromium, then try again — or use “Paste session cookie”."
+	return "Sign in at app.instinct.com in Chrome, Brave, Edge or Chromium.", true
 }

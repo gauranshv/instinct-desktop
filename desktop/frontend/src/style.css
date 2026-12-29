@@ -282,6 +282,11 @@ button { font: inherit; color: inherit; }
 .gate-title { font: 400 34.2px/1.12 var(--display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
 .gate-sub { color: var(--ink-2); font-size: 14.5px; margin: 0 0 8px; text-wrap: pretty; }
 .gate-err { color: var(--err); font-size: 13px; min-height: 16px; user-select: text; white-space: pre-wrap; }
+.gate-wait { display: flex; flex-direction: column; gap: 10px; }
+.gate-wait-line { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.gate-wait-line .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wait); animation: breathe 1.6s ease-in-out infinite; }
+.gate-wait-note { margin: 0; color: var(--ink-2); font-size: 13px; text-wrap: pretty; }
+.gate-wait > .link-btn { color: var(--ink-2); font-size: 13px; align-self: center; }
 .gate-foot { color: var(--ink-3); font-size: 11.5px; line-height: 1.55; margin: 10px 0 0; }
 .gate-card > .link-btn { color: var(--ink-2); font-size: 13px; align-self: center; }
 .gate-card > .link-btn:hover { color: var(--ink); }

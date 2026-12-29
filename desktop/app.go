@@ -195,10 +195,19 @@ func (a *App) ConnectBrowser() (*Connected, error) {
 		return nil, lastErr
 	}
 	if lastErr != nil {
-		return nil, errors.New("the Instinct sessions in your browsers have expired. Sign in again at app.instinct.com, then retry")
+		return nil, errors.New(waitPrefix + "the Instinct sessions in your browsers have expired. Sign in again at app.instinct.com")
 	}
-	return nil, errors.New("no signed-in Instinct session found. " + importHint(errs))
+	hint, waitable := importHint(errs)
+	if waitable {
+		return nil, errors.New(waitPrefix + "no signed-in Instinct session found. " + hint)
+	}
+	return nil, errors.New("no signed-in Instinct session found. " + hint)
 }
+
+// waitPrefix marks a ConnectBrowser error the user can fix by signing in.
+// The frontend strips it and keeps checking, because browsers save a fresh
+// sign-in to disk only every 30 seconds or so.
+const waitPrefix = "[wait] "
 
 // ConnectWithCookie uses a session cookie the user pasted.
 func (a *App) ConnectWithCookie(raw string) (*Connected, error) {
