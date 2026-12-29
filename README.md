@@ -139,6 +139,10 @@ the connect screen and follow the steps shown.
 
 **Menu bar and tray:** on macOS and Windows the app keeps an icon in the menu bar or notification area. Click it to open the chat; choose Layout in the menu to make it a small popup by the icon.
 
+**Docked:** Layout can also dock the chat to the left or right edge of the screen.
+
+**Keep on top:** the popup and the docked chat stay above other windows. Turn off **Keep on top** in the menu to let other windows cover them.
+
 ## How we reverse engineered it
 
 Instinct has no public API and no developer docs. Everything here was worked out from the outside,

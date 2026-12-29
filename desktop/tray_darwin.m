@@ -135,9 +135,9 @@ static NSWindow *instinctChatWindow(void) {
 }
 
 // Drops the chat window down under the menu-bar icon, like a popover, and
-// keeps it above other windows. Right after launch the icon has no position
+// keeps it above other windows if asked to. Right after launch the icon has no position
 // yet, so wait briefly and try again.
-static void instinctPlace(int width, int height, int triesLeft) {
+static void instinctPlace(int width, int height, int onTop, int triesLeft) {
 	NSWindow *w = instinctChatWindow();
 	NSWindow *anchor = instinctItem.button.window;
 	NSScreen *screen = anchor.screen ?: [NSScreen mainScreen];
@@ -145,7 +145,7 @@ static void instinctPlace(int width, int height, int triesLeft) {
 	BOOL anchored = anchor != nil && anchor.frame.size.width > 0 && NSMinY(anchor.frame) > NSMidY(vis);
 	if ((w == nil || !anchored) && triesLeft > 0) {
 		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-			instinctPlace(width, height, triesLeft - 1);
+			instinctPlace(width, height, onTop, triesLeft - 1);
 		});
 		return;
 	}
@@ -160,7 +160,7 @@ static void instinctPlace(int width, int height, int triesLeft) {
 	}
 	x = MAX(NSMinX(vis) + 8, MIN(x, NSMaxX(vis) - width - 8));
 	[w setFrame:NSMakeRect(x, top - h, width, h) display:YES animate:NO];
-	[w setLevel:NSFloatingWindowLevel];
+	[w setLevel:onTop ? NSFloatingWindowLevel : NSNormalWindowLevel];
 	// Come to whichever desktop is showing, including over a full-screen app.
 	w.collectionBehavior = NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary;
 	[NSApp unhide:nil];
@@ -168,9 +168,9 @@ static void instinctPlace(int width, int height, int triesLeft) {
 	[NSApp activateIgnoringOtherApps:YES];
 }
 
-void instinctPlaceUnderTray(int width, int height) {
+void instinctPlaceUnderTray(int width, int height, int onTop) {
 	dispatch_async(dispatch_get_main_queue(), ^{
-		instinctPlace(width, height, 8);
+		instinctPlace(width, height, onTop, 8);
 	});
 }
 

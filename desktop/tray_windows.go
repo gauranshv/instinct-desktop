@@ -148,10 +148,11 @@ func handleTray(action int) {
 		wruntime.Quit(a.ctx)
 	case trayHotKey, trayClick:
 		h := mainWindow()
-		popup := a.store.settings().Panel == "menubar"
+		st := a.store.settings()
+		popup := st.Panel == "menubar" && st.PanelOnTop
 		fg, _, _ := procGetForeground.Call()
-		// The popup toggles on every click. A normal window is only put away by
-		// the shortcut, and only when it is the one in front.
+		// A popup kept on top toggles on every click. Any other window may be
+		// covered, so only the shortcut puts it away, and only when it is in front.
 		if windowUp(h) && (popup || (action == trayHotKey && fg == h)) {
 			hideApp(a)
 			return
@@ -185,7 +186,7 @@ func popupRect(work winRect, dpi int) (x, y, w, h int) {
 	return
 }
 
-func placeUnderTray() {
+func placeUnderTray(onTop bool) {
 	h := mainWindow()
 	if h == 0 {
 		return
@@ -201,7 +202,11 @@ func placeUnderTray() {
 		}
 	}
 	x, y, w, ht := popupRect(work, dpi)
-	procSetWindowPos.Call(h, hwndTopmost, uintptr(x), uintptr(y), uintptr(w), uintptr(ht), swpShowWindow)
+	after := hwndNoTopmost
+	if onTop {
+		after = hwndTopmost
+	}
+	procSetWindowPos.Call(h, after, uintptr(x), uintptr(y), uintptr(w), uintptr(ht), swpShowWindow)
 	procSetForeground.Call(h)
 }
 
@@ -215,7 +220,7 @@ func showWindow(a *App) {
 	wruntime.WindowShow(a.ctx)
 	wruntime.WindowUnminimise(a.ctx)
 	if a.store.settings().Panel == "menubar" {
-		placeUnderTray()
+		placeUnderTray(a.store.settings().PanelOnTop)
 		return
 	}
 	if h := mainWindow(); h != 0 {

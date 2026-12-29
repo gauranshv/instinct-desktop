@@ -9,6 +9,7 @@ export namespace main {
 	    layout: string;
 	    hotkey: string;
 	    canMenubar: boolean;
+	    panelOnTop: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Boot(source);
@@ -24,6 +25,7 @@ export namespace main {
 	        this.layout = source["layout"];
 	        this.hotkey = source["hotkey"];
 	        this.canMenubar = source["canMenubar"];
+	        this.panelOnTop = source["panelOnTop"];
 	    }
 	}
 	export class UILink {

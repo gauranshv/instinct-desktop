@@ -127,6 +127,7 @@ type Boot struct {
 	Layout        string `json:"layout"` // "window", "right" or "left"
 	Hotkey        string `json:"hotkey"` // global show/hide shortcut, if this platform has one
 	CanMenubar    bool   `json:"canMenubar"`
+	PanelOnTop    bool   `json:"panelOnTop"` // a docked panel or popup stays above other windows
 }
 
 func (a *App) Boot() Boot {
@@ -138,6 +139,7 @@ func (a *App) Boot() Boot {
 		Layout:        "window",
 		Hotkey:        hotkeyLabel(),
 		CanMenubar:    canMenubar,
+		PanelOnTop:    a.store.settings().PanelOnTop,
 	}
 	if p := a.store.settings().Panel; p != "" && (p != "menubar" || canMenubar) {
 		b.Layout = p
@@ -548,7 +550,7 @@ func (a *App) applyLayout(side string) {
 		if !canMenubar {
 			side = ""
 		} else {
-			placeUnderTray()
+			placeUnderTray(a.store.settings().PanelOnTop)
 			return
 		}
 	}
@@ -577,7 +579,28 @@ func (a *App) applyLayout(side string) {
 	wruntime.WindowUnfullscreen(ctx)
 	wruntime.WindowSetSize(ctx, panelWidth, h)
 	wruntime.WindowSetPosition(ctx, x, y)
-	wruntime.WindowSetAlwaysOnTop(ctx, true)
+	a.applyPanelOnTop()
+}
+
+// SetPanelOnTop chooses whether a docked panel or the menu-bar popup stays above
+// other windows, and remembers it. A normal window is not affected.
+func (a *App) SetPanelOnTop(on bool) {
+	a.store.update(func(c *config) { c.PanelOnTop = on })
+	switch a.store.settings().Panel {
+	case "right", "left":
+		a.applyPanelOnTop()
+	case "menubar":
+		// Only the level: the popup keeps its place and still follows you between desktops.
+		wruntime.WindowSetAlwaysOnTop(a.ctx, on)
+	}
+}
+
+func (a *App) applyPanelOnTop() {
+	on := a.store.settings().PanelOnTop
+	wruntime.WindowSetAlwaysOnTop(a.ctx, on)
+	if !on {
+		normalWindowLevel() // the menu-bar popup raises the window itself
+	}
 }
 
 // panelDock places a full-height panel on one edge of a screen, clear of the

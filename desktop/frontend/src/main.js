@@ -6,7 +6,7 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import {
   Boot, Resume, ConnectBrowser, ConnectWithCookie, LoadOlder, SendReply, ReactTo, LinkPreview, SendLocation, ShareMyLocation, Topics, TopicMessages, Files, UpdateDraft, SignOut, Contact,
-  SetNotifications, Notify, SetLayout, HideWindow,
+  SetNotifications, Notify, SetLayout, SetPanelOnTop, HideWindow,
 } from '../wailsjs/go/main/App';
 import { EventsOn, BrowserOpenURL } from '../wailsjs/runtime/runtime';
 
@@ -21,7 +21,7 @@ const ui = {
   log: $('log'), older: $('older'), messages: $('messages'), empty: $('empty'), jump: $('jump'),
   activity: $('activity'), activityLabel: $('activityLabel'), activityMeta: $('activityMeta'),
   themeItem: $('themeItem'), themeVal: $('themeVal'),
-  layoutItem: $('layoutItem'), layoutVal: $('layoutVal'), hotkeyNote: $('hotkeyNote'),
+  layoutItem: $('layoutItem'), layoutVal: $('layoutVal'), onTopRow: $('onTopRow'), onTopToggle: $('onTopToggle'), hotkeyNote: $('hotkeyNote'),
   tray: $('tray'), attach: $('attach'), filePick: $('filePick'), composerErr: $('composerErr'), drop: $('drop'),
   gate: $('gate'), connectBtn: $('connectBtn'), gateErr: $('gateErr'),
   gateWait: $('gateWait'), gateWaitText: $('gateWaitText'),
@@ -1604,7 +1604,8 @@ ui.themeItem.addEventListener('click', (e) => {
   applyTheme();
 });
 applyTheme();
-// Layout: a normal window, or a slim panel docked to a screen edge that stays on top.
+// Layout: a normal window, a slim panel docked to a screen edge, or a popup by the menu-bar
+// icon. All but the normal window stay on top unless you turn that off.
 const layouts = ['window', 'right', 'left'];
 const onWindows = /Windows/.test(navigator.userAgent);
 const layoutNames = { window: 'Window', right: 'Docked right', left: 'Docked left', menubar: onWindows ? 'Popup by the tray icon' : 'Under menu bar icon' };
@@ -1612,11 +1613,13 @@ function showLayout(l) {
   state.layout = layouts.includes(l) ? l : 'window';
   ui.layoutVal.textContent = layoutNames[state.layout];
   document.body.classList.toggle('docked', state.layout !== 'window');
+  ui.onTopRow.hidden = state.layout === 'window';
 }
 ui.layoutItem.addEventListener('click', async (e) => {
   e.stopPropagation();
   showLayout(await SetLayout(layouts[(layouts.indexOf(state.layout) + 1) % layouts.length]));
 });
+ui.onTopToggle.addEventListener('change', () => SetPanelOnTop(ui.onTopToggle.checked));
 
 
 // A small hello from the person who started this. Click the version five times.
@@ -1760,6 +1763,7 @@ EventsOn('menu:focus', () => { if (ui.gate.hidden) ui.input.focus(); else ui.con
   ui.notifyRow.hidden = !b.canNotify;
   ui.menuFoot.textContent = `Instinct Desktop ${b.version}, unofficial`;
   if (b.canMenubar) layouts.splice(1, 0, 'menubar');
+  ui.onTopToggle.checked = !!b.panelOnTop;
   showLayout(b.layout);
   if (b.hotkey) { ui.hotkeyNote.textContent = `Show or hide from anywhere: ${b.hotkey}`; ui.hotkeyNote.hidden = false; }
   ui.input.value = localStorage.getItem('draft') || '';
