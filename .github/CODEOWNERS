@@ -1,0 +1,27 @@
+# Changes to these files need @saurabhkhante's review before they can merge.
+# They handle people's Instinct sign-in, talk to the network, add
+# dependencies, or control CI and releases.
+
+# CI, releases and this file
+/.github/                         @saurabhkhante
+
+# Sign-in: reading browser cookies, keychain, saved session
+/desktop/browsers.go              @saurabhkhante
+/desktop/chromium_darwin.go       @saurabhkhante
+/desktop/chromium_other.go        @saurabhkhante
+/desktop/store.go                 @saurabhkhante
+
+# Network: Instinct API, live events, uploads, link previews
+/desktop/api.go                   @saurabhkhante
+/desktop/events.go                @saurabhkhante
+/desktop/upload.go                @saurabhkhante
+/cli/instinct.py                  @saurabhkhante
+
+# Dependencies and build
+/desktop/go.mod                   @saurabhkhante
+/desktop/go.sum                   @saurabhkhante
+/desktop/frontend/package.json    @saurabhkhante
+/desktop/frontend/package-lock.json @saurabhkhante
+/cli/requirements.txt             @saurabhkhante
+/desktop/wails.json               @saurabhkhante
+/desktop/scripts/                 @saurabhkhante
